@@ -44,7 +44,9 @@ export default defineConfig({
                 })
             ]
         },
-        devSourcemap: true
+    },
+    dev: {
+        sourcemap: true
     },
     build: {
         outDir: "../wwwroot",

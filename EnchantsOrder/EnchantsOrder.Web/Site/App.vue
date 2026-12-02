@@ -221,16 +221,16 @@
 </template>
 
 <script lang="ts" setup>
-    import "./types";
     import AsyncLock from "async-lock";
     import type { DotnetHostBuilder } from "../_framework/dotnet.js";
-    import type { Exports, IEnchantment, OrderingResults } from "./types";
+    import type { Mutable, DeepMutable, Exports, IEnchantment, OrderingResults } from "./types";
     import type { Combobox, Switch } from "@fluentui/web-components";
     import { computed, onMounted, ref, shallowRef, watch, watchEffect, watchPostEffect } from "vue";
     import { useI18n } from "vue-i18n";
     import { useSeoMeta } from "@unhead/vue";
     import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
     import { useAnalytics } from "./helpers/analytics";
+    import { orderInputSchema, listInputSchema, orderingResultsSchema, enchantmentsSchema } from './helpers/schema';
     import { getEnchantments, type Enchantment, type IEnchant } from "./helpers/enchantment";
     import { keywords } from "./package.json";
     import shadow from "./styles/shadow.scss?inline";
@@ -295,12 +295,13 @@
     const usePresets = shallowRef(false);
     const items = ref<readonly string[]>([]);
     const item = shallowRef<string>();
-    const wantedList = ref<Enchantment[]>([]);
+    const wantedList = ref<IEnchant[]>([]);
     const results = ref<OrderingResults[]>([]);
 
     let exports = null as Exports | null;
     let isInitDotnet = false;
 
+    const modelContext = document.modelContext;
     watchEffect(() => {
         try {
             loading.value = true;
@@ -480,6 +481,7 @@
                         console.warn(ex);
                     }
                 }
+                return results.value;
             }
         }
         finally {
@@ -493,7 +495,9 @@
             const list = wantedList.value;
             if (list.length) {
                 setSettings(list);
-                results.value = [await orderingAsync(list, initialPenalty.value)];
+                const result = await orderingAsync(list, initialPenalty.value);
+                results.value = [result];
+                return result;
             }
         }
         finally {
@@ -515,21 +519,32 @@
         const hash = location.hash.substring(1);
         if (hash) {
             const params = new URLSearchParams(hash);
-            if (params.has("wanted")) {
-                const value = params.get("wanted");
+            const value = params.get("wanted");
+            function loadWantedList(value: string | null) {
                 if (value) {
                     const wanted = decompressFromEncodedURIComponent(value);
                     if (wanted) {
-                        const list = JSON.parse(wanted);
-                        if (Array.isArray(list)) {
-                            wantedList.value = list;
+                        try {
+                            const list = JSON.parse(wanted);
+                            if (Array.isArray(list)) {
+                                wantedList.value = list;
+                                return true;
+                            }
+                        }
+                        catch (ex) {
+                            console.warn(ex);
                         }
                     }
                 }
             }
-            if (params.has("init")) {
-                return params.get("init") !== "false";
+            if (!loadWantedList(value)) {
+                wantedList.value = [];
             }
+            return params.has("init") && params.get("init") !== "false";
+        }
+        else {
+            wantedList.value = [];
+            return false;
         }
     }
 
@@ -549,6 +564,85 @@
             hashChanged = true;
             location.hash = hash;
         }
+    }
+
+    if (modelContext) {
+        modelContext.registerTool({
+            name: "order",
+            title: "Ordering the enchantments",
+            description: "Calculate an enchantment order for a custom list and an optional initial item penalty. Use get_enchants to find enchantment names, levels, weights, item compatibility, and incompatible enchantments; use list instead for preset orders for an item. Returns the steps, resulting penalty, and experience costs, and updates the page's custom list and results.",
+            inputSchema: orderInputSchema,
+            outputSchema: orderingResultsSchema,
+            async execute(inputObject) {
+                usePresets.value = false;
+                wantedList.value = inputObject.wantedList;
+                initialPenalty.value = inputObject.initialPenalty || 0;
+                return await orderingWantListAsync() as DeepMutable<OrderingResults>;
+            }
+        });
+        modelContext.registerTool({
+            name: "list",
+            title: "List ordered enchantments of item",
+            description: "Calculate enchantment orders for an item using presets in the page's current language and an optional initial item penalty. Use get_items to find item names and get_enchants to inspect presets; use order instead for a custom enchantment list. Considers incompatible alternatives and returns results with steps, penalties, and experience costs. Updates the page's selected item and results.",
+            inputSchema: listInputSchema,
+            outputSchema: {
+                type: "array",
+                items: orderingResultsSchema
+            },
+            async execute(inputObject) {
+                usePresets.value = true;
+                item.value = inputObject.item;
+                initialPenalty.value = inputObject.initialPenalty || 0;
+                return await listItemEnchantsAsync() as DeepMutable<OrderingResults[]>;
+            }
+        });
+        modelContext.registerTool({
+            name: "lang",
+            title: "Set language",
+            description: "Set the page language to en-US or zh-CN and refresh the enchantment and item lists. Use get_enchants and get_items to retrieve the refreshed lists.",
+            inputSchema: {
+                type: "object",
+                properties: {
+                    language: {
+                        type: "string",
+                        enum: ["en-US", "zh-CN"]
+                    }
+                },
+                required: ["language"]
+            },
+            async execute(inputObject) {
+                locale.value = inputObject.language;
+            }
+        });
+        modelContext.registerTool({
+            name: "get_enchants",
+            title: "Get enchantments",
+            description: "Retrieve the enchantment list for the current page language, including levels, weights, supported items, and incompatible enchantments. Use lang to change the language, or use the returned name, level, and weight to build a custom list for order.",
+            outputSchema: enchantmentsSchema,
+            annotations: {
+                readOnlyHint: true
+            },
+            async execute() {
+                return enchantments.value as DeepMutable<typeof enchantments.value>;
+            }
+        });
+        modelContext.registerTool({
+            name: "get_items",
+            title: "Get items",
+            description: "Retrieve the item list for the current page language. Use lang to change the language, or use a returned item name with list.",
+            outputSchema: {
+                type: "array",
+                items: {
+                    type: "string"
+                }
+            },
+            annotations: {
+                readOnlyHint: true
+            },
+            async execute() {
+                return items.value as Mutable<typeof items.value>;
+            }
+        });
     }
 
     onMounted(() => {

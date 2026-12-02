@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 /// <reference types="vue-i18n" />
 /// <reference types="bilibili-card/src/types/bilibili-card" />
+/// <reference types="webmcp-types" />
 
 declare module "async-lock" {
     namespace AsyncLock {

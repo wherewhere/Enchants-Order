@@ -16,7 +16,7 @@ namespace EnchantsOrder.Demo.Models
         public int Weight { get; set; }
 
         /// <summary>
-        /// Get or set is hidden.
+        /// Get or set this <see cref="Enchantment"/> is hidden.
         /// </summary>
         [JsonPropertyName("hidden")]
         public bool Hidden { get; set; } = false;
@@ -26,13 +26,13 @@ namespace EnchantsOrder.Demo.Models
         public string Name { get; set; }
 
         /// <summary>
-        /// The items this <see cref="Enchantment"/> can enchant.
+        /// The items this <see cref="Enchantment"/> can be applied to.
         /// </summary>
         [JsonPropertyName("items")]
         public string[] Items { get; set; }
 
         /// <summary>
-        /// The enchantments this <see cref="Enchantment"/> can't enchant with.
+        /// The enchantments that cannot be combined with this <see cref="Enchantment"/>.
         /// </summary>
         [JsonPropertyName("incompatible")]
         public string[] Incompatible { get; set; }
