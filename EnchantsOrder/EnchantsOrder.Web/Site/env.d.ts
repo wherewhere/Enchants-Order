@@ -71,7 +71,7 @@ declare module "*/dotnet.js" {
         /**
          * Returns the [JSExport] methods of the assembly with the given name
          */
-        getAssemblyExports(assemblyName: string): Promise<any>;
+        getAssemblyExports(assemblyName: string): Promise<{ readonly Exports: any }>;
         /**
          * Returns the configuration object used to start the runtime.
          */

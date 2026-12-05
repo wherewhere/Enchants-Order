@@ -1,35 +1,51 @@
+const integer = "integer";
+const object = "object";
+const array = "array";
+const string = "string";
+const boolean = "boolean";
+
+const name = "name";
+const leve = "level";
+const weight = "weight";
+
+const enchantDescription = "Information about an enchantment used to enchant an item.";
+const enchantNameDescription = "The name of this enchantment.";
+const enchantLevelDescription = "The level of this enchantment.";
+const enchantWeightDescription = "The weight for enchant of this enchantment.";
+
 const initialPenalty = {
-    type: "integer",
+    type: integer,
     description: "The penalty of your item which you want to enchant.",
+    default: 0,
     minimum: 0
 } as const;
 
 export const orderInputSchema = {
-    type: "object",
+    type: object,
     properties: {
         wantedList: {
-            type: "array",
+            type: array,
             description: "Enchantments you want to enchant.",
             items: {
-                type: "object",
-                description: "Information about an enchantment used to enchant an item.",
+                type: object,
+                description: enchantDescription,
                 properties: {
                     name: {
-                        type: "string",
-                        description: "The name of this enchantment."
+                        type: string,
+                        description: enchantNameDescription
                     },
                     level: {
-                        type: "integer",
-                        description: "The level of this enchantment.",
+                        type: integer,
+                        description: enchantLevelDescription,
                         minimum: 1
                     },
                     weight: {
-                        type: "integer",
-                        description: "The weight for enchant of this enchantment.",
+                        type: integer,
+                        description: enchantWeightDescription,
                         minimum: 1
                     }
                 },
-                required: ["name", "level", "weight"]
+                required: [name, leve, weight]
             }
         },
         initialPenalty
@@ -38,10 +54,10 @@ export const orderInputSchema = {
 } as const;
 
 export const listInputSchema = {
-    type: "object",
+    type: object,
     properties: {
         item: {
-            type: "string",
+            type: string,
             description: "Set the item which you want to list enchantments."
         },
         initialPenalty
@@ -50,45 +66,45 @@ export const listInputSchema = {
 } as const;
 
 export const orderingResultsSchema = {
-    type: "object",
+    type: object,
     description: "The result of ordering enchantments, including the penalty, experience levels, and enchantment steps.",
     properties: {
         Penalty: {
-            type: "integer",
+            type: integer,
             description: "The penalty of the item."
         },
         MaxExperience: {
-            type: "integer",
+            type: integer,
             description: "The maximum experience level required during enchanting."
         },
         TotalExperience: {
-            type: "integer",
+            type: integer,
             description: "The total experience levels required during enchanting."
         },
         Steps: {
-            type: "array",
+            type: array,
             description: "The steps of enchanting.",
             items: {
-                type: "array",
+                type: array,
                 description: "The enchantments in this step.",
                 items: {
-                    type: "object",
-                    description: "Information about an enchantment used to enchant an item.",
+                    type: object,
+                    description: enchantDescription,
                     properties: {
                         Name: {
-                            type: "string",
-                            description: "The name of this enchantment."
+                            type: string,
+                            description: enchantNameDescription
                         },
                         Level: {
-                            type: "integer",
-                            description: "The level of this enchantment."
+                            type: integer,
+                            description: enchantLevelDescription
                         },
                         Weight: {
-                            type: "integer",
-                            description: "The weight for enchant of this enchantment."
+                            type: integer,
+                            description: enchantWeightDescription
                         },
                         Experience: {
-                            type: "integer",
+                            type: integer,
                             description: "The experience level required by the enchantment, equal to Level multiplied by Weight."
                         }
                     },
@@ -97,11 +113,11 @@ export const orderingResultsSchema = {
             }
         },
         IsTooExpensive: {
-            type: "boolean",
+            type: boolean,
             description: "Whether the maximum experience level exceeds 39."
         },
         IsTooManyPenalty: {
-            type: "boolean",
+            type: boolean,
             description: "Whether the item's penalty exceeds 6, preventing further enchanting."
         }
     },
@@ -109,43 +125,43 @@ export const orderingResultsSchema = {
 } as const;
 
 export const enchantmentsSchema = {
-    type: "array",
+    type: array,
     description: "Enchantment presets available in the current language.",
     items: {
-        type: "object",
+        type: object,
         description: "An enchantment preset with its supported items and incompatible enchantments.",
         properties: {
             name: {
-                type: "string",
-                description: "The name of this enchantment."
+                type: string,
+                description: enchantNameDescription
             },
             level: {
-                type: "integer",
+                type: integer,
                 description: "The maximum level of the enchantment."
             },
             weight: {
-                type: "integer",
+                type: integer,
                 description: "The weight for enchantment of this enchantment."
             },
             experience: {
-                type: "integer",
+                type: integer,
                 description: "The experience level required by this enchantment, equal to level multiplied by weight."
             },
             hidden: {
-                type: "boolean",
+                type: boolean,
                 description: "Whether this enchantment is hidden."
             },
             items: {
-                type: "array",
+                type: array,
                 description: "The items this enchantment can be applied to.",
-                items: { type: "string" }
+                items: { type: string }
             },
             incompatible: {
-                type: "array",
+                type: array,
                 description: "The enchantments that cannot be combined with this enchantment.",
-                items: { type: "string" }
+                items: { type: string }
             }
         },
-        required: ["name", "level", "weight", "experience", "items"]
+        required: [name, leve, weight, "experience", "items"]
     }
 } as const;
