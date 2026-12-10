@@ -53,34 +53,44 @@ namespace EnchantsOrder.Models
         public override string ToString()
         {
             StringBuilder builder = new();
-            _ = builder.Append("Step ").Append(Step).Append(':');
-            int half = Count / 2;
-            for (int i = half; i > 0; i--)
-            {
-                bool flag = Count == 2;
-                int index = (half * 2) - (i * 2);
-                _ = builder.Append(' ');
-                if (!flag)
-                {
-                    _ = builder.Append('(');
-                }
-                _ = builder.Append(enchantments[index])
-                           .Append(" + ")
-                           .Append(enchantments[index + 1]);
-                if (!flag)
-                {
-                    _ = builder.Append(')');
-                }
-                if (index + 2 != Count)
-                {
-                    _ = builder.Append(" +");
-                }
-            }
-            if ((Count & 1) == 1)
-            {
-                _ = builder.Append(' ').Append(enchantments[enchantments.Count - 1]);
-            }
+            _ = builder.Append("Step ").Append(Step).Append(": ");
+            AppendExpression(builder, 0, (uint)enchantments.Count, true);
             return builder.ToString();
+        }
+
+        /// <summary>
+        /// Gets the expression of this enchantment step.
+        /// </summary>
+        public string ToExpression()
+        {
+            StringBuilder builder = new();
+            AppendExpression(builder, 0, (uint)enchantments.Count, true);
+            return builder.ToString();
+        }
+
+        private void AppendExpression(StringBuilder builder, int start, uint count, bool isRoot = false)
+        {
+            switch (count)
+            {
+                case 0:
+                    return;
+                case 1:
+                    _ = builder.Append(enchantments[start]);
+                    return;
+                default:
+                    uint leftCount = 1, temp = 1;
+                    while ((temp <<= 1) < count)
+                    {
+                        leftCount = temp;
+                    }
+                    uint rightCount = count - leftCount;
+                    if (!isRoot) { _ = builder.Append('('); }
+                    AppendExpression(builder, start, leftCount);
+                    _ = builder.Append(" + ");
+                    AppendExpression(builder, start + (int)leftCount, rightCount);
+                    if (!isRoot) { _ = builder.Append(')'); }
+                    return;
+            }
         }
 
         /// <inheritdoc/>

@@ -83,10 +83,10 @@ export const orderingResultsSchema = {
         },
         Steps: {
             type: array,
-            description: "The steps of enchanting.",
+            description: "The ordered enchanting steps. Each entry is one step, performed in array order.",
             items: {
                 type: array,
-                description: "The enchantments in this step.",
+                description: "The enchantments to combine in this step, in order. To read the expression, split the list at the largest power of two smaller than its length, recursively combine each part, and join them with a plus sign. Parentheses group each combined part, except around the whole expression; a single enchantment is left ungrouped.",
                 items: {
                     type: object,
                     description: enchantDescription,

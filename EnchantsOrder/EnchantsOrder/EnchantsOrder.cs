@@ -135,7 +135,7 @@ namespace EnchantsOrder
             while (totalEnchantment > 0)
             {
                 // Determine how many enchantments this layer will take (capped by remaining total)
-                int enchantmentCount = Math.Min(totalEnchantment, Convert.ToInt32(Math.Pow(2, step++)));
+                int enchantmentCount = Math.Min(totalEnchantment, (int)(1u << step++));
                 maxSteps.Add(enchantmentCount);
                 totalEnchantment -= enchantmentCount;
             }

@@ -378,21 +378,22 @@
             return `${enchantment.Name} ${getRomanNumber(enchantment.Level)}`;
         }
         function readStep(step: readonly IEnchantment[], index: number) {
-            const builder = [];
-            builder.push(t("results.step.content", [index]));
-            const count = step.length;
-            const half = Math.floor(count / 2);
-            for (let i = half; i > 0; i--) {
-                const flag = count === 2;
-                const idx = (half * 2) - (i * 2);
-                builder.push(
-                    ` ${flag ? '' : '('}${readEnchantment(step[idx])} + ${readEnchantment(step[idx + 1])}${flag ? '' : ')'}${idx + 2 === count ? '' : " +"}`
-                );
+            function readExpression(start: number, count: number): string {
+                switch (count) {
+                    case 0: return '';
+                    case 1: return readEnchantment(step[start]);
+                    default:
+                        let leftCount = 1, temp = 1;
+                        while ((temp *= 2) < count) {
+                            leftCount = temp;
+                        }
+                        const rightCount = count - leftCount;
+                        const left = readExpression(start, leftCount);
+                        const right = readExpression(start + leftCount, rightCount);
+                        return `${leftCount > 1 ? `(${left})` : left} + ${rightCount > 1 ? `(${right})` : right}`;
+                }
             }
-            if (count % 2 === 1) {
-                builder.push(` ${readEnchantment(step[step.length - 1])}`);
-            }
-            return builder.join('');
+            return `${t("results.step.content", [index])} ${readExpression(0, step.length)}`;
         }
         return steps.map((x, i) => readStep(x, i + 1)).join('\n');
     }
@@ -538,10 +539,12 @@
             if (!loadWantedList(value)) {
                 wantedList.value = [];
             }
+            initialPenalty.value = +(params.get("penalty") || 0);
             return params.has("init") && params.get("init") !== "false";
         }
         else {
             wantedList.value = [];
+            initialPenalty.value = 0;
             return false;
         }
     }
@@ -556,6 +559,9 @@
                         level: x.level,
                         weight: x.weight
                     }))));
+        }
+        if (+initialPenalty.value) {
+            settings.penalty = initialPenalty.value.toString();
         }
         const hash = '#' + new URLSearchParams(settings).toString();
         if (location.hash !== hash) {
