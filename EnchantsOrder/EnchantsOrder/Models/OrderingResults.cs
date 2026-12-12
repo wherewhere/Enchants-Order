@@ -27,30 +27,34 @@ namespace EnchantsOrder.Models
 #endif
     {
         /// <summary>
-        /// Gets the penalty of item.
+        /// Gets item's penalty after all steps.
         /// </summary>
+        /// <remarks>After each anvil operation, the resulting item or book's penalty is max(left penalty, right penalty) + 1.</remarks>
         public int Penalty => penalty;
 
         /// <summary>
-        /// Gets the max experience level request during enchant.
+        /// Gets the maximum anvil level cost across all operations.
         /// </summary>
+        /// <remarks>Each operation costs the right-hand book's total enchantment experience (sum of Level * Weight) plus the prior-work penalty levels of both books; a penalty p adds 2^p - 1 levels (0 when p is 0).</remarks>
         public double MaxExperience => maxExperience;
 
         /// <summary>
-        /// Gets the total experience level request during enchant.
+        /// Gets sum of the anvil level costs for all operations, including book combinations and applying each completed book to the item.
         /// </summary>
+        /// <remarks>Refer to <see cref="MaxExperience"/> for the per-operation cost calculation.</remarks>
         public double TotalExperience => totalExperience;
 
         /// <summary>
         /// Gets the steps of enchant.
         /// </summary>
+        /// <remarks>Perform the steps in list order, applying each step's resulting enchantment book to the item.</remarks>
         public IList<EnchantmentStep> Steps => steps;
 
         /// <summary>
         /// Gets the status whether it is too expensive.
         /// </summary>
         /// <remarks>Too expensive because max experience level max than 39.</remarks>
-        public bool IsTooExpensive => MaxExperience > max_experience;
+        public bool IsTooExpensive => MaxExperience > 39;
 
         /// <summary>
         /// Gets the status whether it is too many penalty.

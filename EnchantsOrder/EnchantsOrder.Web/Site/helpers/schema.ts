@@ -71,22 +71,22 @@ export const orderingResultsSchema = {
     properties: {
         Penalty: {
             type: integer,
-            description: "The penalty of the item."
+            description: "The item's penalty after all steps. After each anvil operation, the resulting item or book's penalty is max(left penalty, right penalty) + 1."
         },
         MaxExperience: {
             type: integer,
-            description: "The maximum experience level required during enchanting."
+            description: "The maximum anvil level cost across all operations. Each operation costs the right-hand book's total enchantment experience (sum of Level * Weight) plus the prior-work penalty levels of both books; a penalty p adds 2^p - 1 levels (0 when p is 0)."
         },
         TotalExperience: {
             type: integer,
-            description: "The total experience levels required during enchanting."
+            description: "The sum of the anvil level costs for all operations, including book combinations and applying each completed book to the item. Refer to MaxExperience for the per-operation cost calculation."
         },
         Steps: {
             type: array,
-            description: "The ordered enchanting steps. Each entry is one step, performed in array order.",
+            description: "Perform the steps in array order, applying each step's resulting enchantment book to the item.",
             items: {
                 type: array,
-                description: "The enchantments to combine in this step, in order. To read the expression, split the list at the largest power of two smaller than its length, recursively combine each part, and join them with a plus sign. Parentheses group each combined part, except around the whole expression; a single enchantment is left ungrouped.",
+                description: "To combine the enchantments in this step into one book, recursively split them at the largest power of two smaller than the group size and join the left and right groups with +; parentheses mark groups to combine first. A + B means apply book B to book A in an anvil, with A in the left slot and B in the right.",
                 items: {
                     type: object,
                     description: enchantDescription,
