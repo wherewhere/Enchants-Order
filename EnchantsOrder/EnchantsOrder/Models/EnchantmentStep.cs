@@ -11,10 +11,11 @@ namespace EnchantsOrder.Models
     /// <summary>
     /// The information of an enchant step, which contains a list of enchantments in this step.
     /// </summary>
-    /// <remarks>To combine the enchantments in this step into one book, recursively split them at the largest power of two smaller
-    /// than the group size and join the left and right groups with <c>+</c>; parentheses mark groups to combine first.
-    /// <c>A + B</c> means apply book <c>B</c> to book <c>A</c> in an anvil, with <c>A</c> in the left slot and <c>B</c> in the right.
-    /// Use <see cref="ToExpression"/> to get the expression of this step.</remarks>
+    /// <remarks>The listed enchantments make up one step and are combined into a single book. Recursively split the
+    /// list at the largest power of two smaller than its size and join the resulting groups with <c>+</c>;
+    /// parentheses show pairwise groupings and which combinations to perform first. <c>A + B</c> means apply book
+    /// <c>B</c> to book <c>A</c> in an anvil, with <c>A</c> on the left and <c>B</c> on the right.
+    /// Use <see cref="ToExpression"/> to get this step's enchantment expression.</remarks>
     /// <param name="step">The index of this step.</param>
     /// <param name="enchantments">The <see cref="IReadOnlyList{T}"/> of enchantments in this step.</param>
     public sealed class EnchantmentStep(

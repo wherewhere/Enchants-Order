@@ -45,9 +45,9 @@ namespace EnchantsOrder.Models
         public double TotalExperience => totalExperience;
 
         /// <summary>
-        /// Gets the steps of enchant.
+        /// Gets the ordered steps describe how to apply enchantments to the item.
         /// </summary>
-        /// <remarks>Perform the steps in list order, applying each step's resulting enchantment book to the item.</remarks>
+        /// <remarks>Apply each step's resulting enchantment book in sequence.</remarks>
         public IList<EnchantmentStep> Steps => steps;
 
         /// <summary>

@@ -83,10 +83,10 @@ export const orderingResultsSchema = {
         },
         Steps: {
             type: array,
-            description: "Perform the steps in array order, applying each step's resulting enchantment book to the item.",
+            description: "The ordered steps describe how to apply enchantments to the item. Apply each step's resulting enchantment book in sequence.",
             items: {
                 type: array,
-                description: "To combine the enchantments in this step into one book, recursively split them at the largest power of two smaller than the group size and join the left and right groups with +; parentheses mark groups to combine first. A + B means apply book B to book A in an anvil, with A in the left slot and B in the right.",
+                description: "The listed enchantments make up one step and are combined into a single book. Recursively split the list at the largest power of two smaller than its size and join the groups with +; parentheses show pairwise groupings and which combinations to perform first. A + B means apply book B to book A in an anvil, with A on the left and B on the right.",
                 items: {
                     type: object,
                     description: enchantDescription,
