@@ -12,9 +12,9 @@ using System.Text.Json.Serialization;
 /// </summary>
 public static partial class Exports
 {
-    /// <inheritdoc cref="EnchantsOrder.EnchantsOrder.Ordering(IEnumerable{IEnchantment}, int)" />
+    /// <inheritdoc cref="EnchantsOrder.EnchantsOrder.Ordering(IEnumerable{IEnchantment}, byte)" />
     [JSExport]
-    public static JSObject Ordering(JSObject[] wantedList, int initialPenalty) =>
+    public static JSObject Ordering(JSObject[] wantedList, byte initialPenalty) =>
         JSONParse(JsonSerializer.Serialize(wantedList.Select(AsJSEnchantment).Ordering(initialPenalty), SourceGenerationContext.Default.OrderingResults));
 
     /// <summary>
@@ -35,21 +35,24 @@ public static partial class Exports
         }
 
         /// <inheritdoc/>
-        public int Level
+        public uint Level
         {
-            get => @object.GetPropertyAsInt32("level");
+            get => @object.GetPropertyAsUInt32("level");
             set => @object.SetProperty("level", value);
         }
 
         /// <inheritdoc/>
-        public int Weight
+        public uint Weight
         {
-            get => @object.GetPropertyAsInt32("weight");
+            get => @object.GetPropertyAsUInt32("weight");
             set => @object.SetProperty("weight", value);
         }
     }
 
     private static JSEnchantment AsJSEnchantment(this JSObject @object) => new(@object);
+
+    /// <inheritdoc cref="JSObject.GetPropertyAsInt32"/>
+    private static uint GetPropertyAsUInt32(this JSObject @object, string propertyName) => checked((uint)@object.GetPropertyAsInt32(propertyName));
 
     [JsonSerializable(typeof(OrderingResults))]
     private partial class SourceGenerationContext : JsonSerializerContext;

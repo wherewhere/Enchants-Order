@@ -20,20 +20,20 @@ namespace EnchantsOrder.Models
         /// <summary>
         /// Gets the level of this enchantment.
         /// </summary>
-        int Level { get; }
+        uint Level { get; }
 
         /// <summary>
         /// Gets the weight for enchant of this enchantment.
         /// </summary>
-        int Weight { get; }
+        uint Weight { get; }
 
         /// <summary>
         /// Gets the experience level when enchant request of this enchantment. Should be <see cref="Level"/> <see langword="*"/> <see cref="Weight"/>.
         /// </summary>
 #if !COMP_NETSTANDARD2_1
-        long Experience { get; }
+        ulong Experience { get; }
 #else
-        long Experience => (long)Level * Weight;
+        ulong Experience => (ulong)Level * Weight;
 
         /// <inheritdoc/>
         int IComparable<IEnchantment?>.CompareTo(IEnchantment? other)

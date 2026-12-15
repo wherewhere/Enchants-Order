@@ -1,4 +1,7 @@
-﻿namespace EnchantsOrder.Common
+﻿using System;
+using System.Text;
+
+namespace EnchantsOrder.Common
 {
     /// <summary>
     /// Provides extension methods for various functionalities.
@@ -13,25 +16,26 @@
         /// the method returns the string representation of <paramref name="num"/> instead. The default is 2000.</param>
         /// <returns>A string containing the Roman numeral representation of <paramref name="num"/> if it is less than or equal
         /// to  <paramref name="maxValue"/>; otherwise, the string representation of <paramref name="num"/>.</returns>
-        public static string GetRomanNumber(this int num, int maxValue = 2000)
+        public static string GetRomanNumber(this uint num, uint maxValue = 2000)
         {
             if (num > maxValue) { return num.ToString(); }
+            else if (num == 0) { return "N"; }
 
-            int[] Arabic = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+            uint[] Arabic = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
             string[] roman = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"];
 
             int i = 0;
-            string results = string.Empty;
+            StringBuilder builder = new();
             while (num > 0)
             {
                 while (num >= Arabic[i])
                 {
                     num -= Arabic[i];
-                    results += roman[i];
+                    _ = builder.Append(roman[i]);
                 }
                 i++;
             }
-            return results;
+            return builder.ToString();
         }
 
         /// <summary>
@@ -39,11 +43,12 @@
         /// </summary>
         /// <param name="penalty">The penalty value to convert. Must be a non-negative integer.</param>
         /// <returns>The experience value corresponding to the penalty.</returns>
-        public static long PenaltyToLevel(int penalty) => penalty switch
+        public static ulong PenaltyToLevel(uint penalty) => penalty switch
         {
             <= 0 => 0,
-            >= 63 => long.MaxValue,
-            _ => (1 << penalty) - 1
+            64 => ulong.MaxValue,
+            > 64 => throw new OverflowException("Penalty exceeds the supported range."),
+            _ => (1ul << (int)penalty) - 1
         };
 
         /// <summary>
@@ -51,11 +56,18 @@
         /// </summary>
         /// <param name="level">The level to convert. Must be a non-negative integer.</param>
         /// <returns>The experience value corresponding to the level.</returns>
-        public static long LevelToExperience(long level) => level switch
+        public static ulong LevelToExperience(ulong level)
         {
-            <= 16 => (level * level) + (6 * level),
-            <= 31 => ((5L * level * level) - (81L * level) + 720L) / 2L,
-            _ => ((9L * level * level) - (325L * level) + 4440L) / 2L
-        };
+            checked
+            {
+                return level switch
+                {
+                    <= 16 => (level * level) + (6 * level),
+                    <= 31 => ((5 * level * level) - (81 * level) + 720) / 2,
+                    <= 36 => ((9 * level * level) + 4440 - (325 * level)) / 2,
+                    _ => (level & 1) == 0 ? (level / 2 * ((9 * level) - 325)) + 2220 : (level * (((9 * level) - 325) / 2)) + 2220
+                };
+            }
+        }
     }
 }

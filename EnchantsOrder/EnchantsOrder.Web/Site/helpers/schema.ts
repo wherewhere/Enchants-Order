@@ -17,7 +17,8 @@ const initialPenalty = {
     type: integer,
     description: "The penalty of your item which you want to enchant.",
     default: 0,
-    minimum: 0
+    minimum: 0,
+    maximum: 30
 } as const;
 
 export const orderInputSchema = {

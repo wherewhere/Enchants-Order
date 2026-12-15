@@ -92,7 +92,7 @@
                     <template #description>
                         {{ t("object.penalty.description") }}
                     </template>
-                    <fluent-number-field v-model="initialPenalty" min="0"></fluent-number-field>
+                    <fluent-number-field v-model="initialPenalty" min="0" max="30"></fluent-number-field>
                 </SettingsCard>
                 <SettingsCard v-if="usePresets">
                     <template #icon>

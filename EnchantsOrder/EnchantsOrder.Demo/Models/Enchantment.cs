@@ -9,11 +9,11 @@ namespace EnchantsOrder.Demo.Models
     {
         /// <inheritdoc/>
         [JsonPropertyName("levelMax")]
-        public int Level { get; set; }
+        public uint Level { get; set; }
 
         /// <inheritdoc/>
         [JsonPropertyName("weight")]
-        public int Weight { get; set; }
+        public uint Weight { get; set; }
 
         /// <summary>
         /// Get or set this <see cref="Enchantment"/> is hidden.
@@ -39,7 +39,7 @@ namespace EnchantsOrder.Demo.Models
 
         /// <inheritdoc/>
         [JsonIgnore]
-        public long Experience => (long)Level * Weight;
+        public ulong Experience => (ulong)Level * Weight;
 
         /// <inheritdoc/>
         public override string ToString() => $"{Name} {Level.GetRomanNumber()}";
@@ -47,14 +47,14 @@ namespace EnchantsOrder.Demo.Models
         /// <inheritdoc/>
         public int CompareTo(IEnchantment other)
         {
-            if (other is null) { return -1; }
+            if (other is null) { return 1; }
             int value = Experience.CompareTo(other.Experience);
             if (value == 0)
             {
                 value = Level.CompareTo(other.Level);
                 if (value == 0)
                 {
-                    value = Name.CompareTo(other.Name);
+                    value = string.Compare(Name, other.Name);
                 }
             }
             return value;

@@ -25,6 +25,7 @@ namespace EnchantsOrder.Tests
         {
             get
             {
+                #region One
                 yield return new TestCaseData(new Enchantment[][]
                 {
                     [new Enchantment("Curse of Vanishing", 1, 4)]
@@ -32,6 +33,7 @@ namespace EnchantsOrder.Tests
                 {
                     TestName = $"{nameof(OrderingTest)} (Item)"
                 };
+                #endregion
 
                 #region Trident
                 yield return new TestCaseData(new Enchantment[][]
@@ -310,7 +312,7 @@ namespace EnchantsOrder.Tests
         }
 
         /// <summary>
-        /// Tests the <see cref="EnchantsOrder.Ordering{T}(IEnumerable{T}, int)"/> method.
+        /// Tests the <see cref="EnchantsOrder.Ordering{T}(IEnumerable{T}, byte)"/> method.
         /// </summary>
         [Test]
         [TestCaseSource(nameof(TestCases))]
@@ -335,7 +337,7 @@ namespace EnchantsOrder.Tests
         }
 
         /// <summary>
-        /// Tests the <see cref="EnchantsOrder.Ordering{T}(IEnumerable{T}, int)"/> method.
+        /// Tests the <see cref="EnchantsOrder.Ordering{T}(IEnumerable{T}, byte)"/> method.
         /// </summary>
         [Test]
         public void OrderingEmptyTest()
@@ -343,7 +345,17 @@ namespace EnchantsOrder.Tests
             IEnchantment[] enchantmentList = null;
             _ = Assert.Throws<ArgumentNullException>(() => _ = enchantmentList.Ordering());
             enchantmentList = [];
-            _ = Assert.Throws<ArgumentNullException>(() => _ = enchantmentList.Ordering());
+            _ = Assert.Throws<ArgumentException>(() => _ = enchantmentList.Ordering());
+        }
+
+        /// <summary>
+        /// Tests the <see cref="EnchantsOrder.Ordering{T}(IEnumerable{T}, byte)"/> method.
+        /// </summary>
+        [Test]
+        public void OrderingOverflowTest()
+        {
+            Enchantment[] enchantmentList = [new Enchantment("Test", 1, 1)];
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => _ = enchantmentList.Ordering(31));
         }
     }
 

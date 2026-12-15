@@ -36,8 +36,8 @@ namespace EnchantsOrder.Models.Tests
         public void ExperienceTest()
         {
             Random random = new();
-            int level = random.Next();
-            int weight = random.Next();
+            uint level = (uint)random.Next();
+            uint weight = (uint)random.Next();
             string name = "ExperienceTest";
             Enchantment enchantment = new(name, level, weight);
             Assert.That(enchantment.Experience, Is.EqualTo((long)level * weight));

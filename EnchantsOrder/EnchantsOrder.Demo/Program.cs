@@ -29,7 +29,7 @@ namespace EnchantsOrder.Demo
             InitializeLanguage();
             InitializeEnchantments();
 
-            Option<int[]> levelOption = new("--level", "-l")
+            Option<uint[]> levelOption = new("--level", "-l")
             {
                 Arity = ArgumentArity.ZeroOrMore,
                 AllowMultipleArgumentsPerToken = true,
@@ -37,7 +37,7 @@ namespace EnchantsOrder.Demo
                 HelpName = Resource.LevelOption
             };
 
-            Option<int[]> weightOption = new("--weight", "-w")
+            Option<uint[]> weightOption = new("--weight", "-w")
             {
                 Arity = ArgumentArity.ZeroOrMore,
                 AllowMultipleArgumentsPerToken = true,
@@ -52,8 +52,8 @@ namespace EnchantsOrder.Demo
                 HelpName = Resource.EnchantmentArgument,
                 CustomParser = x =>
                 {
-                    int[] levels = x.GetValue(levelOption);
-                    int[] weights = x.GetValue(weightOption);
+                    uint[] levels = x.GetValue(levelOption);
+                    uint[] weights = x.GetValue(weightOption);
                     return levels == null
                         ? x.Tokens.Select(token =>
                         {
@@ -108,8 +108,8 @@ namespace EnchantsOrder.Demo
             };
             enchantmentArgument.Validators.Add(x =>
             {
-                int[] levels = x.GetValue(levelOption);
-                int[] weights = x.GetValue(weightOption);
+                uint[] levels = x.GetValue(levelOption);
+                uint[] weights = x.GetValue(weightOption);
                 if (levels != null && levels.Length > x.Tokens.Count)
                 {
                     x.AddError(string.Format(Resource.TooManyLevelsFormat, levels.Length, x.Tokens.Count));
@@ -134,7 +134,7 @@ namespace EnchantsOrder.Demo
                      where string.IsNullOrWhiteSpace(x.WordToComplete) || enchantment.Name.StartsWith(x.WordToComplete.Trim('\'', '\"', ' '), StringComparison.OrdinalIgnoreCase)
                      select enchantment.Name.Contains(' ') ? $"'{enchantment.Name}'" : enchantment.Name);
 
-            Option<int> penaltyOption = new("--penalty", "-p")
+            Option<byte> penaltyOption = new("--penalty", "-p")
             {
                 Arity = ArgumentArity.ZeroOrOne,
                 Description = Resource.PenaltyOptionDescription,
@@ -339,7 +339,7 @@ namespace EnchantsOrder.Demo
             }
         }
 
-        private static void OrderCommandHandler(IEnumerable<string> enchantments = null, int initialPenalty = 0)
+        private static void OrderCommandHandler(IEnumerable<string> enchantments = null, byte initialPenalty = 0)
         {
             string text = string.Empty;
             List<IEnchantment> enchantmentList = [];
@@ -361,25 +361,25 @@ namespace EnchantsOrder.Demo
             }
             else
             {
-                while (text.ToUpper() != "Q")
+                while (!text.Equals("Q", StringComparison.OrdinalIgnoreCase))
                 {
                     try
                     {
                         Console.WriteLine(Resource.InputEnchantment);
                         Console.Write("> ");
                         text = Console.ReadLine();
-                        if (text.ToUpper() == "Q") { break; }
-                        else if (text.ToUpper() == "C")
+                        if (text.Equals("Q", StringComparison.OrdinalIgnoreCase)) { break; }
+                        else if (text.Equals("C", StringComparison.OrdinalIgnoreCase))
                         {
                             Console.WriteLine(Resource.InputName);
                             Console.Write("> ");
                             string name = Console.ReadLine();
                             Console.WriteLine(Resource.InputLevel);
                             Console.Write("> ");
-                            int.TryParse(Console.ReadLine(), out int level);
+                            _ = uint.TryParse(Console.ReadLine(), out uint level);
                             Console.WriteLine(Resource.InputWeight);
                             Console.Write("> ");
-                            int.TryParse(Console.ReadLine(), out int weight);
+                            _ = uint.TryParse(Console.ReadLine(), out uint weight);
                             global::EnchantsOrder.Models.Enchantment enchantment = new(name, level, weight);
                             enchantmentList.Add(enchantment);
                             Console.WriteLine(string.Format(Resource.AddedFormat, name));
@@ -404,7 +404,7 @@ namespace EnchantsOrder.Demo
             OrderCommandHandler(enchantmentList, initialPenalty);
         }
 
-        private static void OrderCommandHandler(IEnumerable<IEnchantment> enchantments, int initialPenalty = 0)
+        private static void OrderCommandHandler(IEnumerable<IEnchantment> enchantments, byte initialPenalty = 0)
         {
             Console.WriteLine(Resource.StartOrdering);
             Console.WriteLine("*****************");
@@ -419,7 +419,7 @@ namespace EnchantsOrder.Demo
             }
         }
 
-        private static void ListCommandHandler(string item = "", int initialPenalty = 0)
+        private static void ListCommandHandler(string item = "", byte initialPenalty = 0)
         {
             string text = item;
             if (string.IsNullOrWhiteSpace(text))

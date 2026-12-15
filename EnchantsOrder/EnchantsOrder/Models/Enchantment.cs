@@ -18,27 +18,27 @@ namespace EnchantsOrder.Models
 #if WINRT
     sealed
 #endif
-    public class Enchantment(string name, int level, int weight) : IEnchantment
+    public class Enchantment(string name, uint level, uint weight) : IEnchantment
 #if WINRT
         , IStringable
 #else
         , IEquatable<IEnchantment>
 #endif
 #if NET7_0_OR_GREATER
-        , System.Numerics.IComparisonOperators<Enchantment, Enchantment, bool>
+        , System.Numerics.IComparisonOperators<Enchantment?, Enchantment?, bool>
 #endif
     {
         /// <inheritdoc/>
         public string Name => name;
 
         /// <inheritdoc/>
-        public int Level => level;
+        public uint Level => level;
 
         /// <inheritdoc/>
-        public int Weight => weight;
+        public uint Weight => weight;
 
         /// <inheritdoc/>
-        public long Experience => (long)level * weight;
+        public ulong Experience => (ulong)level * weight;
 
         /// <inheritdoc/>
         public override string ToString() => $"{name} {level.GetRomanNumber()}";
@@ -46,14 +46,14 @@ namespace EnchantsOrder.Models
         /// <inheritdoc/>
         public int CompareTo(IEnchantment? other)
         {
-            if (other == null) { return -1; }
+            if (other is null) { return 1; }
             int value = Experience.CompareTo(other.Experience);
             if (value == 0)
             {
                 value = level.CompareTo(other.Level);
                 if (value == 0)
                 {
-                    value = name.CompareTo(other.Name);
+                    value = string.Compare(Name, other.Name);
                 }
             }
             return value;
@@ -92,7 +92,7 @@ namespace EnchantsOrder.Models
         /// <param name="name">The name associated with the object.</param>
         /// <param name="level">The level value of the object.</param>
         /// <param name="weight">The weight value of the object.</param>
-        public void Deconstruct(out string name, out int level, out int weight)
+        public void Deconstruct(out string name, out uint level, out uint weight)
         {
             name = Name;
             level = Level;
@@ -107,7 +107,7 @@ namespace EnchantsOrder.Models
         /// <param name="right">The second <see cref="Enchantment"/> to compare.</param>
         /// <returns><see langword="true"/> if <paramref name="left"/> is greater than <paramref name="right"/>;
         /// otherwise, <see langword="false"/>.</returns>
-        public static bool operator >(Enchantment left, Enchantment right) => left.CompareTo(right) == 1;
+        public static bool operator >(Enchantment? left, Enchantment? right) => left?.CompareTo(right) > 0;
 
         /// <summary>
         /// Determines whether one <see cref="Enchantment"/> instance is greater than or equal to another instance.
@@ -116,7 +116,7 @@ namespace EnchantsOrder.Models
         /// <param name="right">The second <see cref="Enchantment"/> to compare.</param>
         /// <returns><see langword="true"/> if <paramref name="left"/> is greater than or equal to <paramref name="right"/>;
         /// otherwise, <see langword="false"/>.</returns>
-        public static bool operator >=(Enchantment left, Enchantment right) => left.CompareTo(right) != -1;
+        public static bool operator >=(Enchantment? left, Enchantment? right) => left is null ? right is null : left.CompareTo(right) >= 0;
 
         /// <summary>
         /// Determines whether two specified <see cref="Enchantment"/> instances are equal.
@@ -143,7 +143,7 @@ namespace EnchantsOrder.Models
         /// <param name="right">The second <see cref="Enchantment"/> to compare.</param>
         /// <returns><see langword="true"/> if <paramref name="left"/> is less than <paramref name="right"/>;
         /// otherwise, <see langword="false"/>.</returns>
-        public static bool operator <(Enchantment left, Enchantment right) => left.CompareTo(right) == -1;
+        public static bool operator <(Enchantment? left, Enchantment? right) => left is null ? right is not null : left.CompareTo(right) < 0;
 
         /// <summary>
         /// Determines whether one <see cref="Enchantment"/> is less than or equal to another Enchantment.
@@ -152,7 +152,7 @@ namespace EnchantsOrder.Models
         /// <param name="right">The second <see cref="Enchantment"/> to compare.</param>
         /// <returns><see langword="true"/> if <paramref name="left"/> is less than or equal to <paramref name="right"/>;
         /// otherwise, <see langword="false"/>.</returns>
-        public static bool operator <=(Enchantment left, Enchantment right) => left.CompareTo(right) != 1;
+        public static bool operator <=(Enchantment? left, Enchantment? right) => left is null || left.CompareTo(right) <= 0;
 #endif
     }
 }

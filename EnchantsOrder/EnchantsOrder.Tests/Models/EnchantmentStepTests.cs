@@ -14,7 +14,7 @@ namespace EnchantsOrder.Models.Tests
         [Test]
         public void ToStringTest()
         {
-            EnchantmentStep step = new EnchantmentStep(0);
+            EnchantmentStep step = new(0);
             Assert.That(step.ToString(), Is.EqualTo("Step 0: "));
 
             step = new EnchantmentStep(1, new Enchantment("Test", 1, 2));
@@ -51,7 +51,7 @@ namespace EnchantsOrder.Models.Tests
         [Test]
         public void ToExpressionTest()
         {
-            EnchantmentStep step = new EnchantmentStep(0);
+            EnchantmentStep step = new(0);
             Assert.That(step.ToExpression(), Is.EqualTo(string.Empty));
 
             step = new EnchantmentStep(1, new Enchantment("Test", 1, 2));

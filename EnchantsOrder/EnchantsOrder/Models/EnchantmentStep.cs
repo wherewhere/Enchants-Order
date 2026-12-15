@@ -19,7 +19,7 @@ namespace EnchantsOrder.Models
     /// <param name="step">The index of this step.</param>
     /// <param name="enchantments">The <see cref="IReadOnlyList{T}"/> of enchantments in this step.</param>
     public sealed class EnchantmentStep(
-        int step,
+        uint step,
 #if SILVERLIGHT || WINDOWSPHONE7_0 || (NETFRAMEWORK && !NET45_OR_GREATER)
         params IList<IEnchantment> enchantments
 #else
@@ -38,7 +38,7 @@ namespace EnchantsOrder.Models
         /// <param name="enchantments">The <see cref="IReadOnlyList{T}"/> of enchantments in this step.</param>
         [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)]
         [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-        public EnchantmentStep(int step, params IList<IEnchantment> enchantments) : this(step, (IReadOnlyList<IEnchantment>)enchantments)
+        public EnchantmentStep(uint step, params IList<IEnchantment> enchantments) : this(step, (IReadOnlyList<IEnchantment>)enchantments)
         {
         }
 #endif
@@ -52,7 +52,7 @@ namespace EnchantsOrder.Models
         /// <summary>
         /// Gets the index of this step.
         /// </summary>
-        public int Step => step;
+        public uint Step => step;
 
         /// <inheritdoc/>
         public override string ToString()

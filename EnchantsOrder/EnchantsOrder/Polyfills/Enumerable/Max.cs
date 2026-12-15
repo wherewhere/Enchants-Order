@@ -9,38 +9,6 @@ namespace System.Linq
     internal static partial class Enumerable
     {
         /// <summary>
-        /// Returns the maximum value in a sequence of <see cref="long"/> values.
-        /// </summary>
-        /// <param name="source">A sequence of <see cref="long"/> values to determine the maximum value of.</param>
-        /// <returns>The maximum value in the sequence.</returns>
-        public static long Max(this IEnumerable<long> source) => MaxLong(source);
-
-        private static long MaxLong(this IEnumerable<long> source)
-        {
-            long value;
-
-            using (IEnumerator<long> e = source.GetEnumerator())
-            {
-                if (!e.MoveNext())
-                {
-                    throw new Exception("NoElementsException");
-                }
-
-                value = e.Current;
-                while (e.MoveNext())
-                {
-                    long x = e.Current;
-                    if (x > value)
-                    {
-                        value = x;
-                    }
-                }
-            }
-
-            return value;
-        }
-
-        /// <summary>
         /// Returns the maximum value in a generic sequence.
         /// </summary>
         /// <typeparam name="TSource">The type of the elements of <paramref name="source"/>.</typeparam>
@@ -64,10 +32,7 @@ namespace System.Linq
         /// </remarks>
         public static TSource? Max<TSource>(this IEnumerable<TSource> source, IComparer<TSource>? comparer)
         {
-            if (source == null)
-            {
-                throw new ArgumentNullException(nameof(source));
-            }
+            ArgumentNullException.ThrowIfNull(source);
 
             comparer ??= Comparer<TSource>.Default;
 

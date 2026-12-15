@@ -4,7 +4,6 @@
 
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using static System.Linq.Utilities;
 
 namespace System.Linq
@@ -23,33 +22,20 @@ namespace System.Linq
         public static IEnumerable<TResult> Select<TSource, TResult>(
             this IEnumerable<TSource> source, Func<TSource, TResult> selector)
         {
-            if (source == null)
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(selector);
+            return source switch
             {
-                throw new ArgumentNullException(nameof(source));
-            }
-
-            if (selector == null)
-            {
-                throw new ArgumentNullException(nameof(selector));
-            }
-
-            if (source is Iterator<TSource> iterator)
-            {
-                return iterator.Select(selector);
-            }
-
-            if (source is IList<TSource> ilist)
-            {
-                return source is TSource[] array
-                    ? array.Length == 0 ?
-                        new List<TResult>() :
-                        new SelectArrayIterator<TSource, TResult>(array, selector)
-                    : source is List<TSource> list
-                        ? new SelectListIterator<TSource, TResult>(list, selector)
-                        : new SelectIListIterator<TSource, TResult>(ilist, selector);
-            }
-
-            return new SelectEnumerableIterator<TSource, TResult>(source, selector);
+                Iterator<TSource> iterator => iterator.Select(selector),
+                IList<TSource> ilist => source switch
+                {
+                    TSource[] { Length: <= 0 } => (List<TResult>)[],
+                    TSource[] array => new SelectArrayIterator<TSource, TResult>(array, selector),
+                    List<TSource> list => new SelectListIterator<TSource, TResult>(list, selector),
+                    _ => new SelectIListIterator<TSource, TResult>(ilist, selector)
+                },
+                _ => new SelectEnumerableIterator<TSource, TResult>(source, selector)
+            };
         }
 
         /// <summary>
@@ -57,28 +43,18 @@ namespace System.Linq
         /// </summary>
         /// <typeparam name="TSource">The type of the source enumerable.</typeparam>
         /// <typeparam name="TResult">The type of the mapped items.</typeparam>
-        private sealed partial class SelectEnumerableIterator<TSource, TResult> : Iterator<TResult>
+        private sealed partial class SelectEnumerableIterator<TSource, TResult>(IEnumerable<TSource> source, Func<TSource, TResult> selector) : Iterator<TResult>
         {
-            private readonly IEnumerable<TSource> _source;
-            private readonly Func<TSource, TResult> _selector;
+            private readonly Func<TSource, TResult> _selector = selector;
             private IEnumerator<TSource>? _enumerator;
 
-            public SelectEnumerableIterator(IEnumerable<TSource> source, Func<TSource, TResult> selector)
-            {
-                _source = source;
-                _selector = selector;
-            }
-
             public override Iterator<TResult> Clone() =>
-                new SelectEnumerableIterator<TSource, TResult>(_source, _selector);
+                new SelectEnumerableIterator<TSource, TResult>(source, _selector);
 
             public override void Dispose()
             {
-                if (_enumerator != null)
-                {
-                    _enumerator.Dispose();
-                    _enumerator = null;
-                }
+                _enumerator?.Dispose();
+                _enumerator = null;
 
                 base.Dispose();
             }
@@ -88,7 +64,7 @@ namespace System.Linq
                 switch (_state)
                 {
                     case 1:
-                        _enumerator = _source.GetEnumerator();
+                        _enumerator = source.GetEnumerator();
                         _state = 2;
                         goto case 2;
                     case 2:
@@ -106,7 +82,7 @@ namespace System.Linq
             }
 
             public override IEnumerable<TResult2> Select<TResult2>(Func<TResult, TResult2> selector) =>
-                new SelectEnumerableIterator<TSource, TResult2>(_source, CombineSelectors(_selector, selector));
+                new SelectEnumerableIterator<TSource, TResult2>(source, CombineSelectors(_selector, selector));
         }
 
         /// <summary>
@@ -115,16 +91,10 @@ namespace System.Linq
         /// <typeparam name="TSource">The type of the source array.</typeparam>
         /// <typeparam name="TResult">The type of the mapped items.</typeparam>
         [DebuggerDisplay("Count = {CountForDebugger}")]
-        private sealed partial class SelectArrayIterator<TSource, TResult> : Iterator<TResult>
+        private sealed partial class SelectArrayIterator<TSource, TResult>(TSource[] source, Func<TSource, TResult> selector) : Iterator<TResult>
         {
-            private readonly TSource[] _source;
-            private readonly Func<TSource, TResult> _selector;
-
-            public SelectArrayIterator(TSource[] source, Func<TSource, TResult> selector)
-            {
-                _source = source;
-                _selector = selector;
-            }
+            private readonly TSource[] _source = source;
+            private readonly Func<TSource, TResult> _selector = selector;
 
             private int CountForDebugger => _source.Length;
 
@@ -155,28 +125,21 @@ namespace System.Linq
         /// <typeparam name="TSource">The type of the source list.</typeparam>
         /// <typeparam name="TResult">The type of the mapped items.</typeparam>
         [DebuggerDisplay("Count = {CountForDebugger}")]
-        private sealed partial class SelectListIterator<TSource, TResult> : Iterator<TResult>
+        private sealed partial class SelectListIterator<TSource, TResult>(List<TSource> source, Func<TSource, TResult> selector) : Iterator<TResult>
         {
-            private readonly List<TSource> _source;
-            private readonly Func<TSource, TResult> _selector;
+            private readonly Func<TSource, TResult> _selector = selector;
             private List<TSource>.Enumerator _enumerator;
 
-            public SelectListIterator(List<TSource> source, Func<TSource, TResult> selector)
-            {
-                _source = source;
-                _selector = selector;
-            }
+            private int CountForDebugger => source.Count;
 
-            private int CountForDebugger => _source.Count;
-
-            public override Iterator<TResult> Clone() => new SelectListIterator<TSource, TResult>(_source, _selector);
+            public override Iterator<TResult> Clone() => new SelectListIterator<TSource, TResult>(source, _selector);
 
             public override bool MoveNext()
             {
                 switch (_state)
                 {
                     case 1:
-                        _enumerator = _source.GetEnumerator();
+                        _enumerator = source.GetEnumerator();
                         _state = 2;
                         goto case 2;
                     case 2:
@@ -194,7 +157,7 @@ namespace System.Linq
             }
 
             public override IEnumerable<TResult2> Select<TResult2>(Func<TResult, TResult2> selector) =>
-                new SelectListIterator<TSource, TResult2>(_source, CombineSelectors(_selector, selector));
+                new SelectListIterator<TSource, TResult2>(source, CombineSelectors(_selector, selector));
         }
 
         /// <summary>
@@ -203,28 +166,21 @@ namespace System.Linq
         /// <typeparam name="TSource">The type of the source list.</typeparam>
         /// <typeparam name="TResult">The type of the mapped items.</typeparam>
         [DebuggerDisplay("Count = {CountForDebugger}")]
-        private sealed partial class SelectIListIterator<TSource, TResult> : Iterator<TResult>
+        private sealed partial class SelectIListIterator<TSource, TResult>(IList<TSource> source, Func<TSource, TResult> selector) : Iterator<TResult>
         {
-            private readonly IList<TSource> _source;
-            private readonly Func<TSource, TResult> _selector;
+            private readonly Func<TSource, TResult> _selector = selector;
             private IEnumerator<TSource>? _enumerator;
 
-            public SelectIListIterator(IList<TSource> source, Func<TSource, TResult> selector)
-            {
-                _source = source;
-                _selector = selector;
-            }
+            private int CountForDebugger => source.Count;
 
-            private int CountForDebugger => _source.Count;
-
-            public override Iterator<TResult> Clone() => new SelectIListIterator<TSource, TResult>(_source, _selector);
+            public override Iterator<TResult> Clone() => new SelectIListIterator<TSource, TResult>(source, _selector);
 
             public override bool MoveNext()
             {
                 switch (_state)
                 {
                     case 1:
-                        _enumerator = _source.GetEnumerator();
+                        _enumerator = source.GetEnumerator();
                         _state = 2;
                         goto case 2;
                     case 2:
@@ -243,17 +199,14 @@ namespace System.Linq
 
             public override void Dispose()
             {
-                if (_enumerator != null)
-                {
-                    _enumerator.Dispose();
-                    _enumerator = null;
-                }
+                _enumerator?.Dispose();
+                _enumerator = null;
 
                 base.Dispose();
             }
 
             public override IEnumerable<TResult2> Select<TResult2>(Func<TResult, TResult2> selector) =>
-                new SelectIListIterator<TSource, TResult2>(_source, CombineSelectors(_selector, selector));
+                new SelectIListIterator<TSource, TResult2>(source, CombineSelectors(_selector, selector));
         }
     }
 }
