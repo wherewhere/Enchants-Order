@@ -15,10 +15,7 @@ namespace EnchantsOrder.Models
     /// <param name="name">The name of this enchantment.</param>
     /// <param name="level">The level of this enchantment.</param>
     /// <param name="weight">The weight for enchant of this enchantment.</param>
-#if WINRT
-    sealed
-#endif
-    public class Enchantment(string name, uint level, uint weight) : IEnchantment
+    public sealed class Enchantment(string name, uint level, uint weight) : IEnchantment
 #if WINRT
         , IStringable
 #else
@@ -71,7 +68,7 @@ namespace EnchantsOrder.Models
         /// <inheritdoc/>
 #endif
         public bool Equals([NotNullWhen(true)] IEnchantment? other) =>
-            (object)this == other ||
+            this == other ||
                 (other is not null
                     && Name == other.Name
                     && Level == other.Level

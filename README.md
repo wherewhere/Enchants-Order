@@ -11,6 +11,7 @@ Get the best order for enchanting. Base on the [Python Version](https://github.c
 - Silverlight 3
 - Silverlight 5
 - .NET Framework 2.0
+- .NET Framework 3.5
 - .NET Framework 4.0
 - .NET Framework 4.7
 - .NET Standard 1.0

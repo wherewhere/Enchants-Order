@@ -17,34 +17,14 @@ namespace EnchantsOrder.Models
     /// <c>B</c> to book <c>A</c> in an anvil, with <c>A</c> on the left and <c>B</c> on the right.
     /// Use <see cref="ToExpression"/> to get this step's enchantment expression.</remarks>
     /// <param name="step">The index of this step.</param>
-    /// <param name="enchantments">The <see cref="IReadOnlyList{T}"/> of enchantments in this step.</param>
-    public sealed class EnchantmentStep(
-        uint step,
-#if SILVERLIGHT || WINDOWSPHONE7_0 || (NETFRAMEWORK && !NET45_OR_GREATER)
-        params IList<IEnchantment> enchantments
-#else
-        params IReadOnlyList<IEnchantment> enchantments
-#endif
-        ) : IReadOnlyList<IEnchantment>
+    /// <param name="enchantments">The array of <see cref="IEnchantment"/> of enchantments in this step.</param>
+    public sealed class EnchantmentStep(uint step, params IEnchantment[] enchantments) : IReadOnlyList<IEnchantment>
 #if WINRT
         , IStringable
 #endif
     {
-#if !WINRT && !SILVERLIGHT && !WINDOWSPHONE7_0 && (!NETFRAMEWORK || NET45_OR_GREATER)
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnchantmentStep"/> class.
-        /// </summary>
-        /// <param name="step">The index of step.</param>
-        /// <param name="enchantments">The <see cref="IReadOnlyList{T}"/> of enchantments in this step.</param>
-        [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)]
-        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-        public EnchantmentStep(uint step, params IList<IEnchantment> enchantments) : this(step, (IReadOnlyList<IEnchantment>)enchantments)
-        {
-        }
-#endif
-
         /// <inheritdoc/>
-        public int Count => enchantments.Count;
+        public int Count => enchantments.Length;
 
         /// <inheritdoc/>
         public IEnchantment this[int index] => enchantments[index];
@@ -59,7 +39,7 @@ namespace EnchantsOrder.Models
         {
             StringBuilder builder = new();
             _ = builder.Append("Step ").Append(Step).Append(": ");
-            AppendExpression(builder, 0, (uint)enchantments.Count, true);
+            AppendExpression(builder, 0, (uint)enchantments.Length, true);
             return builder.ToString();
         }
 
@@ -69,7 +49,7 @@ namespace EnchantsOrder.Models
         public string ToExpression()
         {
             StringBuilder builder = new();
-            AppendExpression(builder, 0, (uint)enchantments.Count, true);
+            AppendExpression(builder, 0, (uint)enchantments.Length, true);
             return builder.ToString();
         }
 
@@ -99,9 +79,9 @@ namespace EnchantsOrder.Models
         }
 
         /// <inheritdoc/>
-        public IEnumerator<IEnchantment> GetEnumerator() => enchantments.GetEnumerator();
+        public IEnumerator<IEnchantment> GetEnumerator() => ((IEnumerable<IEnchantment>)enchantments).GetEnumerator();
 
         /// <inheritdoc/>
-        IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable)enchantments).GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => enchantments.GetEnumerator();
     }
 }

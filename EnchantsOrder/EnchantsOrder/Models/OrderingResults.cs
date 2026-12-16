@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -16,7 +15,7 @@ namespace EnchantsOrder.Models
     /// <param name="maxExperience">The max experience level request during enchant.</param>
     /// <param name="totalExperience">The total experience level request during enchant.</param>
     /// <param name="steps">The steps of enchant.</param>
-    public sealed class OrderingResults(uint penalty, ulong maxExperience, ulong totalExperience, params IList<EnchantmentStep> steps) :
+    public sealed class OrderingResults(uint penalty, ulong maxExperience, ulong totalExperience, params EnchantmentStep[] steps) :
 #if WINRT
         IStringable
 #else
@@ -48,7 +47,7 @@ namespace EnchantsOrder.Models
         /// Gets the ordered steps describe how to apply enchantments to the item.
         /// </summary>
         /// <remarks>Apply each step's resulting enchantment book in sequence.</remarks>
-        public IList<EnchantmentStep> Steps => steps;
+        public EnchantmentStep[] Steps => steps;
 
         /// <summary>
         /// Gets the status whether it is too expensive.
@@ -92,7 +91,11 @@ namespace EnchantsOrder.Models
                     if ((value = maxExperience.CompareTo(other.MaxExperience)) == 0)
                     {
                         [MethodImpl((MethodImplOptions)0x100)]
-                        static int GetStepNum(params IList<EnchantmentStep> steps) => steps.Sum(step => step.Count);
+                        static int GetStepNum(params EnchantmentStep[] steps)
+                        {
+                            static int selector(EnchantmentStep step) => step.Count;
+                            return steps.Sum(selector);
+                        }
                         value = GetStepNum(steps).CompareTo(GetStepNum(other.Steps));
                     }
                 }

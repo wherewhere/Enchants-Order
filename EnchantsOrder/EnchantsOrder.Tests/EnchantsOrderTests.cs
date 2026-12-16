@@ -324,8 +324,8 @@ namespace EnchantsOrder.Tests
             Assert.That(results.MaxExperience, Is.EqualTo(result.MaxExperience));
             Assert.That(results.TotalExperience, Is.EqualTo(result.TotalExperience));
 
-            Assert.That(results.Steps.Count, Is.EqualTo(enchantments.Length));
-            for (int i = 0; i < results.Steps.Count; i++)
+            Assert.That(results.Steps.Length, Is.EqualTo(enchantments.Length));
+            for (int i = 0; i < results.Steps.Length; i++)
             {
                 EnchantmentStep step = results.Steps[i];
                 Assert.That(step.Count, Is.EqualTo(enchantments[i].Length));

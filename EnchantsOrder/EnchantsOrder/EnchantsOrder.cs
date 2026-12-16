@@ -74,9 +74,13 @@ namespace EnchantsOrder
             List<uint> maxSteps = EnchantLayer(totalEnchantment, initialPenalty, out uint finalPenalty);
 
             // get the xp required and into be enchanted it
-            sortedList.Sort(static (x, y) => y.CompareTo(x));
-            List<ulong> numList = [.. sortedList.Select(static x => x.Experience)];
-            numList.Reverse();
+            static int comparison(T x, T y) => y.CompareTo(x);
+            sortedList.Sort(comparison);
+            ulong[] numList = new ulong[sortedList.Count];
+            for (int i = 0; i < sortedList.Count; i++)
+            {
+                numList[i] = sortedList[i].Experience;
+            }
 
             List<ulong>[] orderingSteps = OrderEnchants(numList, maxSteps, initialPenalty);
             EnchantUnit[] levelList = orderingSteps.ComputeExperience();
@@ -84,35 +88,34 @@ namespace EnchantsOrder
             ulong xpSum = levelList.GetHistoryLevel(initialPenalty);
 
             ulong xpMax = xpList.Max();
-            List<EnchantmentStep> ordering = [with(orderingSteps.Length)];
+            EnchantmentStep[] ordering = new EnchantmentStep[orderingSteps.Length];
 
             // penalty of merged books
-            uint index = 0;
-            foreach (List<ulong> step in orderingSteps)
+            for (int i = 0; i < orderingSteps.Length;)
             {
-                if (step == null) { continue; }
-                List<IEnchantment> enchantments = [with(step.Count)];
-                ordering.Add(new EnchantmentStep(++index, enchantments));
+                List<ulong> step = orderingSteps[i];
+                IEnchantment[] enchantments = new IEnchantment[step.Count];
+                ordering[i++] = new EnchantmentStep((uint)i, enchantments);
                 // penalty for merge book
 
                 // list steps with name
-                foreach (ulong xp in step)
+                for (int j = 0; j < step.Count; j++)
                 {
-                    for (int i = 0; i < sortedList.Count; i++)
+                    ulong xp = step[j];
+                    for (int k = 0; k < sortedList.Count; k++)
                     {
-                        T enchantment = sortedList[i];
+                        T enchantment = sortedList[k];
                         if (enchantment.Experience == xp)
                         {
-                            enchantments.Add(enchantment);
-                            sortedList.RemoveAt(i);
+                            enchantments[j] = enchantment;
+                            sortedList.RemoveAt(k);
                             break;
                         }
                     }
                 }
             }
-            ordering.TrimExcess();
 
-            return new OrderingResults(finalPenalty, xpMax, xpSum, steps: ordering);
+            return new OrderingResults(finalPenalty, xpMax, xpSum, ordering);
         }
 
         /// <summary>
@@ -151,28 +154,28 @@ namespace EnchantsOrder
         /// step index during computation.</param>
         /// <returns>An array of lists, where each list contains the numbers assigned to a group. The order of the array
         /// corresponds to the order of the step limits provided in <paramref name="maxSteps"/>.</returns>
-        private static List<ulong>[] OrderWithGreedy(List<ulong> numList, List<uint> maxSteps, uint initialPenalty)
+        private static List<ulong>[] OrderWithGreedy(ulong[] numList, List<uint> maxSteps, uint initialPenalty)
         {
             // Create temporary copies to avoid modifying the input collections
-            List<uint> tempSteps = [.. maxSteps];
-            List<ulong>[] orderingSteps = new List<ulong>[tempSteps.Count];
+            uint[] tempSteps = [.. maxSteps];
+            List<ulong>[] orderingSteps = new List<ulong>[tempSteps.Length];
 
             // Greedy algorithm: iterate from highest to lowest value
             // Assign each enchantment to the step with the minimum remaining capacity
-            for (int i = numList.Count; i > 0;)
+            for (int i = numList.Length; i > 0;)
             {
                 // Find the step with the minimum remaining capacity (greedy choice)
                 // This ensures we fill steps evenly and minimize experience cost
                 int step = 0;
-                for (int j = 1; j < tempSteps.Count; j++)
+                for (int j = 1; j < tempSteps.Length; j++)
                 {
                     if (tempSteps[j] < tempSteps[step]) { step = j; }
                 }
-                orderingSteps[step] ??= [];
+                List<ulong> list = orderingSteps[step] ??= [];
                 ulong toBeEnchanted = numList[--i];
 
                 // Add the enchantment to the selected step and decrease its capacity
-                orderingSteps[step].Add(toBeEnchanted);
+                list.Add(toBeEnchanted);
                 tempSteps[step]--;
 
                 if (tempSteps[step] == 0)
@@ -233,24 +236,24 @@ namespace EnchantsOrder
         /// items are selected for the corresponding step.</param>
         /// <returns>An array of lists, where each list contains the unsigned long values assigned to a step. The array length matches the
         /// number of steps specified in <paramref name="maxSteps"/>.</returns>
-        private static List<ulong>[] OrderWithAlternating(List<ulong> numList, List<uint> maxSteps)
+        private static List<ulong>[] OrderWithAlternating(ulong[] numList, List<uint> maxSteps)
         {
             // Each element in orderingSteps will contain enchantments for that step
             List<ulong>[] orderingSteps = new List<ulong>[maxSteps.Count];
 
             // Distribute enchantments across steps using an alternating pattern
             // This method alternates between selecting the highest and lowest values
-            int left = 0, right = numList.Count - 1;
+            int left = 0, right = numList.Length - 1;
             for (int i = 0; i < maxSteps.Count; i++)
             {
-                List<ulong> list = [];
+                uint step = maxSteps[i];
+                List<ulong> list = orderingSteps[i] = [with((int)step)];
                 // For each enchantment slot in this step
-                for (uint j = 1; j <= maxSteps[i]; j++)
+                for (uint j = 1; j <= step; j++)
                 {
                     ulong value = (j & 1) == 1 ? numList[right--] : numList[left++];
                     list.Add(value);
                 }
-                orderingSteps[i] = list;
             }
 
             return orderingSteps.OrderBySum();
@@ -265,19 +268,19 @@ namespace EnchantsOrder
         /// determines the capacity for the corresponding list.</param>
         /// <returns>An array of lists of unsigned long integers, where each list contains up to the specified number of elements from the
         /// sorted input sequence. The resulting array is ordered by the sum of elements in each list.</returns>
-        private static List<ulong>[] OrderWithSequential(List<ulong> numList, List<uint> maxSteps)
+        private static List<ulong>[] OrderWithSequential(ulong[] numList, List<uint> maxSteps)
         {
-            List<uint> tempSteps = [.. maxSteps];
-            List<ulong>[] orderingSteps = new List<ulong>[tempSteps.Count];
+            uint[] tempSteps = [.. maxSteps];
+            List<ulong>[] orderingSteps = new List<ulong>[tempSteps.Length];
 
-            for (int i = numList.Count; i > 0;)
+            for (int i = numList.Length; i > 0;)
             {
-                for (int j = 0; j < tempSteps.Count; j++)
+                for (int j = 0; j < tempSteps.Length; j++)
                 {
                     if (tempSteps[j] > 0)
                     {
-                        orderingSteps[j] ??= [];
-                        orderingSteps[j].Add(numList[--i]);
+                        List<ulong> list = orderingSteps[j] ??= [];
+                        list.Add(numList[--i]);
                         tempSteps[j]--;
                     }
                 }
@@ -336,9 +339,9 @@ namespace EnchantsOrder
         /// <param name="initialPenalty">The initial penalty value used to calculate the total experience cost.</param>
         /// <returns>An array of lists, where each list represents the items enchanted at a specific step.  The returned ordering
         /// minimizes the total experience cost based on the given parameters.</returns>
-        private static List<ulong>[] OrderEnchants(List<ulong> numList, List<uint> maxSteps, uint initialPenalty)
+        private static List<ulong>[] OrderEnchants(ulong[] numList, List<uint> maxSteps, uint initialPenalty)
         {
-            numList.Sort();
+            Array.Sort(numList);
             List<ulong>[] list1 = OrderWithGreedy(numList, maxSteps, initialPenalty);
             List<ulong>[] list2 = OrderWithSequential(numList, maxSteps);
             List<ulong>[] list3 = OrderWithAlternating(numList, maxSteps);

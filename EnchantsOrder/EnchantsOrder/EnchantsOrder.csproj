@@ -24,7 +24,7 @@
     <CheckNotRecommendedTargetFramework>false</CheckNotRecommendedTargetFramework>
     <SuppressTfmSupportBuildWarnings>false</SuppressTfmSupportBuildWarnings>
     <TargetFrameworks>net10.0;netcoreapp2.1;netstandard1.0;netstandard2.0</TargetFrameworks>
-    <TargetFrameworks Condition="'$(IsWindows)' == 'true'">$(TargetFrameworks);net2.0;net4.7</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IsWindows)' == 'true'">$(TargetFrameworks);net2.0;net3.5-client;net4.7</TargetFrameworks>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(FullTargets)' == 'true'">
@@ -45,6 +45,14 @@
 
   <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'netstandard2.1'))">
     <DefineConstants>$(DefineConstants);COMP_NETSTANDARD2_1</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net1.0'))
+                       and !$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net3.5'))">
+    <PolySharpIncludeGeneratedTypes>
+      $(PolySharpIncludeGeneratedTypes);
+      System.Diagnostics.CodeAnalysis.DoesNotReturnAttribute
+    </PolySharpIncludeGeneratedTypes>
   </PropertyGroup>
 
   <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net9.0'))">
