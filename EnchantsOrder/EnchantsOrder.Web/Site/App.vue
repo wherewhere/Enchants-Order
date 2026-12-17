@@ -171,7 +171,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <h2 id="wanted" class="unset">{{ t("list.header") }}</h2>
                         <div class="text-button" :title="t('list.button.title')" type="button" style="padding: 4px;"
-                             @click="orderingWantListAsync" :disabled="!wantedList.length || loading">
+                             @click="orderingWantedListAsync" :disabled="!wantedList.length || loading">
                             <fluent-progress-ring v-if="loading"
                                                   style="width: 12px; height: 12px;"></fluent-progress-ring>
                             <TriangleRight12Filled v-else />
@@ -488,7 +488,7 @@
         }
     }
 
-    async function orderingWantListAsync() {
+    async function orderingWantedListAsync() {
         try {
             loading.value = true;
             const list = wantedList.value;
@@ -497,6 +497,9 @@
                 const result = await orderingAsync(list, initialPenalty.value);
                 results.value = [result];
                 return result;
+            }
+            else {
+                results.value = [];
             }
         }
         finally {
@@ -509,6 +512,7 @@
         return exports!.Ordering(wantedList, +initialPenalty);
     }
 
+    let init = false;
     let hashChanged = false;
     function loadSettings() {
         if (hashChanged) {
@@ -518,7 +522,6 @@
         const hash = location.hash.substring(1);
         if (hash) {
             const params = new URLSearchParams(hash);
-            const value = params.get("wanted");
             function loadWantedList(value: string | null) {
                 if (value) {
                     const wanted = decompressFromEncodedURIComponent(value);
@@ -536,21 +539,24 @@
                     }
                 }
             }
-            if (!loadWantedList(value)) {
+            if (!loadWantedList(params.get("wanted"))) {
                 wantedList.value = [];
             }
             initialPenalty.value = +(params.get("penalty") || 0);
-            return params.has("init") && params.get("init") !== "false";
+            return init = params.has("init") && params.get("init") !== "false";
         }
         else {
             wantedList.value = [];
             initialPenalty.value = 0;
-            return false;
+            return init = false;
         }
     }
 
     function setSettings(wantedList: readonly IEnchant[]) {
         const settings: { [key: string]: string } = {};
+        if (init) {
+            settings.init = '';
+        }
         if (wantedList.length) {
             settings.wanted = compressToEncodedURIComponent(
                 JSON.stringify(
@@ -582,7 +588,7 @@
                 usePresets.value = false;
                 wantedList.value = inputObject.wantedList;
                 initialPenalty.value = inputObject.initialPenalty || 0;
-                return orderingWantListAsync() as Promise<DeepMutable<OrderingResults>>;
+                return orderingWantedListAsync() as Promise<DeepMutable<OrderingResults>>;
             }
         });
         modelContext.registerTool({
@@ -651,7 +657,7 @@
 
     onMounted(() => {
         if (loadSettings()) {
-            initDotNetAsync();
+            wantedList.value.length ? orderingWantedListAsync() : initDotNetAsync();
         }
         addEventListener("hashchange", loadSettings);
     });
