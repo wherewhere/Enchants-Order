@@ -201,12 +201,12 @@ namespace EnchantsOrder.Demo
                 listCommand,
                 langCommand
             ];
-            rootCommand.SetAction(_ => RootCommandHandler());
+            rootCommand.SetAction(RootCommandHandler);
 
             return rootCommand.Parse(args).InvokeAsync();
         }
 
-        private static void RootCommandHandler()
+        private static void RootCommandHandler(ParseResult _)
         {
             string text = string.Empty;
             while (text?.Equals("exit", StringComparison.OrdinalIgnoreCase) != true)
