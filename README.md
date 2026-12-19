@@ -29,19 +29,19 @@ Get the best order for enchanting. Base on the [Python Version](https://github.c
 (Optimal, in https://github.com/hqqaazz/orderedEnchanting-Demo/wiki/Optimal-enchantment-order)
 
 1. Sweeping Edge III
-2. Looting III+Sharpness V/Smite V/Bane of Arthropods V
-3. (Fire Aspect II+Unbreaking III) + (Knockback II+Mending)
+2. Looting III + Sharpness V/Smite V/Bane of Arthropods V
+3. (Fire Aspect II + Unbreaking III) + (Knockback II + Mending I)
 
-(3 Prior Work Penalty，Highest exp level:17，Total exp level:52)
+(3 Prior Work Penalty，Highest exp level: 17，Total exp level: 52)
 
-*Total exp require(not exp level):883
+*Total exp required (not exp level): 883
 
-(nearly optimal, by the program)
+(the same, by the program)
 
 1. Sweeping Edge III
-2. Looting III+Fire Aspect II
-3. (Sharpness V/Smite V/Bane of Arthropods V+Unbreaking III) + (Knockback II+Mending)
+2. Looting III + Bane of Arthropods/Sharpness/Smite V
+3. (Fire Aspect II + Unbreaking III) + (Knockback II + Mending I)
 
-(3 Prior Work Penalty，Highest exp level:18，Total exp level:51)
+(3 Prior Work Penalty，Highest exp level: 17，Total exp level: 52)
 
-*Total exp require(not exp level):884
+*Total exp required (not exp level): 883
