@@ -277,11 +277,12 @@ namespace EnchantsOrder
             {
                 for (int j = 0; j < tempSteps.Length; j++)
                 {
-                    if (tempSteps[j] > 0)
+                    ref uint step = ref tempSteps[j];
+                    if (step > 0)
                     {
                         List<ulong> list = orderingSteps[j] ??= [];
                         list.Add(numList[--i]);
-                        tempSteps[j]--;
+                        step--;
                     }
                 }
             }
@@ -346,9 +347,9 @@ namespace EnchantsOrder
             List<ulong>[] list2 = OrderWithSequential(numList, maxSteps);
             List<ulong>[] list3 = OrderWithAlternating(numList, maxSteps);
 
-            ulong value1 = GetExperience(list1, initialPenalty);
-            ulong value2 = GetExperience(list2, initialPenalty);
-            ulong value3 = GetExperience(list3, initialPenalty);
+            EnchantUnit value1 = GetExperience(list1, initialPenalty);
+            EnchantUnit value2 = GetExperience(list2, initialPenalty);
+            EnchantUnit value3 = GetExperience(list3, initialPenalty);
 
             return value1 <= value2
                 ? (value1 <= value3 ? list1 : list3)
@@ -360,8 +361,8 @@ namespace EnchantsOrder
         /// </summary>
         /// <param name="orderingNum">A collection of collections representing the ordered numeric values used to compute experience.</param>
         /// <param name="initialPenalty">The initial penalty value to be applied to the experience calculation.</param>
-        /// <returns>The total calculated experience as an unsigned long integer.</returns>
-        private static ulong GetExperience(List<ulong>[] orderingNum, uint initialPenalty)
+        /// <returns>The total calculated experience as an <see cref="EnchantUnit"/>.</returns>
+        private static EnchantUnit GetExperience(List<ulong>[] orderingNum, uint initialPenalty)
         {
             EnchantUnit[] xpList = orderingNum.ComputeExperience();
             EnchantUnit item = new(0, initialPenalty);
@@ -369,7 +370,7 @@ namespace EnchantsOrder
             {
                 item += level;
             }
-            return item.HistoryExperience;
+            return item;
         }
 
         /// <summary>

@@ -143,7 +143,7 @@ namespace EnchantsOrder.Models
         public static bool operator <(Enchantment? left, Enchantment? right) => left is null ? right is not null : left.CompareTo(right) < 0;
 
         /// <summary>
-        /// Determines whether one <see cref="Enchantment"/> is less than or equal to another Enchantment.
+        /// Determines whether one <see cref="Enchantment"/> instance is less than or equal to another instance.
         /// </summary>
         /// <param name="left">The first <see cref="Enchantment"/> to compare.</param>
         /// <param name="right">The second <see cref="Enchantment"/> to compare.</param>

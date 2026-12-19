@@ -53,6 +53,24 @@ namespace EnchantsOrder.Models
         public override string ToString() => $"Level:{Level} Penalty:{Penalty}";
 
         /// <summary>
+        /// Determines whether one <see cref="EnchantUnit"/> instance is greater than or equal to another instance.
+        /// </summary>
+        /// <param name="left">The first <see cref="EnchantUnit"/> to compare.</param>
+        /// <param name="right">The second <see cref="EnchantUnit"/> to compare.</param>
+        /// <returns><see langword="true"/> if <paramref name="left"/> is greater than or equal to <paramref name="right"/>;
+        /// otherwise, <see langword="false"/>.</returns>
+        public static bool operator >=(EnchantUnit left, EnchantUnit right) => right <= left;
+
+        /// <summary>
+        /// Determines whether one <see cref="EnchantUnit"/> instance is less than or equal to another instance.
+        /// </summary>
+        /// <param name="left">The first <see cref="EnchantUnit"/> to compare.</param>
+        /// <param name="right">The second <see cref="EnchantUnit"/> to compare.</param>
+        /// <returns><see langword="true"/> if <paramref name="left"/> is less than or equal to <paramref name="right"/>;
+        /// otherwise, <see langword="false"/>.</returns>
+        public static bool operator <=(EnchantUnit left, EnchantUnit right) => left.HistoryExperience < right.HistoryExperience || (left.HistoryExperience == right.HistoryExperience && left.HistoryLevel <= right.HistoryLevel);
+
+        /// <summary>
         /// Adds two <see cref="EnchantUnit"/> instances, combining their levels and penalties according to enchantment rules.
         /// </summary>
         /// <param name="left">The first <see cref="EnchantUnit"/> to add.</param>
